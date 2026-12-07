@@ -1,16 +1,17 @@
 # Movie Library
 
-A full-stack web application for managing a personal movie collection. Users can register, log in, manage their movies, and add comments to individual movies.
+A full-stack movie library application built with ASP.NET Core Web API and React. The application supports user authentication, role-based authorization, movie management, publishing, and movie comments.
 
 ## Technologies
 
 ### Backend
 - C#
-- ASP.NET Core Web API
+- ASP.NET Core Web API (.NET 10)
 - Entity Framework Core
 - Microsoft SQL Server
 - ASP.NET Core Identity
 - JWT Authentication
+- Refresh Tokens
 - AutoMapper
 - FluentValidation
 - Swagger / OpenAPI
@@ -27,23 +28,25 @@ A full-stack web application for managing a personal movie collection. Users can
 ```text
 MovieLibrary/
 │
-├── Bll/                # Business Logic Layer
+├── Bll/                    # Business Logic Layer
 │   ├── DTO/
 │   └── Service/
 │
-├── DLL/                # Data Access Layer
+├── DLL/                    # Data Access Layer
 │   ├── Context/
+│   ├── Migrations/
 │   └── Repository/
 │
-├── Domain/             # Domain models
+├── Domain/                 # Domain models
+│   └── Models/
 │
-├── UI/                 # ASP.NET Core Web API
+├── UI/                     # ASP.NET Core Web API
 │   ├── Contracts/
 │   ├── Controllers/
 │   ├── MapperProfile/
 │   └── Validators/
 │
-├── client/             # React frontend
+├── client/                 # React frontend
 │   ├── src/
 │   │   ├── components/
 │   │   ├── services/
@@ -56,19 +59,35 @@ MovieLibrary/
 
 ## Features
 
+### Authentication and Authorization
 - User registration and login
-- JWT-based authentication
-- Secure, authenticated API endpoints
-- Managing a personal movie collection
-- Creating, retrieving, updating, and deleting movies
-- Movie information: name, description, release year, genre, director, country, keywords, poster URL, and movie URL
-- Adding, retrieving, updating, and deleting movie comments
-- Each movie can have multiple comments
-- Automatic comment creation timestamps
-- FluentValidation for request validation
-- AutoMapper for object mapping
-- Data persistence using SQL Server
-- Layered architecture with controllers, services, repositories, and interfaces
+- JWT access token authentication
+- Refresh token support
+- Password management
+- Role-based authorization
+- Roles: Admin, Manager, and User
+
+### Movie Management
+- Create, retrieve, update, and delete movies
+- Movie information includes name, description, release year, genre, director, country, keywords, poster URL, and movie URL
+- Movie publishing and unpublishing
+- Published movies are available for public viewing
+- Managers and administrators can manage movie publishing according to authorization policies
+- Administrators have permission to delete movies
+
+### Movie Comments
+- Create and retrieve movie comments
+- Update and delete comments
+- Multiple comments per movie
+- Automatic comment timestamps
+- Authenticated access to comment functionality
+
+### Frontend
+- User login and logout
+- Movie list retrieved from the backend API
+- Movie posters and descriptions
+- Add movie interface
+- Movie list updates based on API responses
 
 ## Architecture
 
@@ -76,18 +95,20 @@ The backend follows a layered architecture:
 
 - **UI** — API controllers, request/response contracts, validators, and dependency injection.
 - **BLL** — business logic, services, and DTOs.
-- **DLL** — database context and repositories responsible for data access.
+- **DLL** — database context, Entity Framework Core migrations, and repositories.
 - **Domain** — application domain models.
 
-Controllers communicate with business services through interfaces. Services use repositories to access the database. Dependencies are registered through ASP.NET Core Dependency Injection.
+Controllers communicate with business services through interfaces. Services use repositories to access the database. AutoMapper handles object mapping between domain models, DTOs, and API contracts.
+
+Dependencies are registered through ASP.NET Core Dependency Injection.
 
 ## Requirements
 
-Before running the project, make sure you have installed:
+Before running the project, install:
 
-- .NET SDK
+- .NET 10 SDK
 - Node.js and npm
-- Microsoft SQL Server
+- Microsoft SQL Server or SQL Server LocalDB
 - Visual Studio or another C# IDE
 
 ## Installation and Setup
@@ -95,8 +116,8 @@ Before running the project, make sure you have installed:
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/Amber-XD/ASP_HW_12-MovieLibrary-.git
-cd MovieLibrary
+git clone https://github.com/Amber-XD/ASP_HW_13-MovieLibrary-.git
+cd ASP_HW_13-MovieLibrary-
 ```
 
 ### 2. Configure the database
@@ -117,7 +138,7 @@ Make sure the connection string matches the configuration used by the applicatio
 
 ### 3. Configure JWT
 
-Add the JWT settings required by the application to `UI/appsettings.json`.
+Configure the JWT settings required by the application.
 
 Do not commit real passwords, secret keys, or production credentials to GitHub.
 
@@ -149,6 +170,8 @@ npm run dev
 
 Open the local URL displayed by Vite in your browser.
 
+Make sure the frontend API base URL matches the backend address.
+
 ## API Functionality
 
 ### Authentication
@@ -162,64 +185,47 @@ Open the local URL displayed by Vite in your browser.
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/Movie` | Get the authenticated user's movies |
-| GET | `/api/Movie/{id}` | Get a movie by ID |
+| GET | `/api/Movie` | Retrieve available movies |
+| GET | `/api/Movie/{id}` | Retrieve a movie by ID |
 | POST | `/api/Movie` | Create a movie |
 | PUT | `/api/Movie/{id}` | Update a movie |
 | DELETE | `/api/Movie/{id}` | Delete a movie |
+| PATCH | `/api/Movie/{id}/publish` | Publish a movie |
+| PATCH | `/api/Movie/{id}/unpublish` | Unpublish a movie |
 
 ### Movie Comments
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/movies/{movieId}/comments` | Get comments for a movie |
+| GET | `/api/movies/{movieId}/comments` | Retrieve comments |
 | POST | `/api/movies/{movieId}/comments` | Create a comment |
 | PUT | `/api/movies/{movieId}/comments/{id}` | Update a comment |
 | DELETE | `/api/movies/{movieId}/comments/{id}` | Delete a comment |
 
-Movie and comment endpoints require JWT authentication.
+Access to endpoints is controlled by authentication and authorization policies.
 
-## Validation
+## Validation and Mapping
 
-FluentValidation is used to validate incoming requests.
-
-Validation includes:
-
-- Required movie fields
-- String length restrictions
-- Valid release year range
-- Valid HTTP/HTTPS URLs
-- Required comment author name and text
-- Maximum comment text length of 2000 characters
-
-The API returns appropriate HTTP status codes for validation errors and missing resources.
-
-## Authentication
-
-After a successful login, the backend returns an access token.
-
-The frontend sends this token in the `Authorization` header:
-
-```http
-Authorization: Bearer YOUR_ACCESS_TOKEN
-```
+- FluentValidation validates incoming API requests.
+- AutoMapper maps between domain models, DTOs, and request/response contracts.
+- Validation covers required fields, string lengths, release year ranges, and URL formats.
+- The API returns appropriate HTTP status codes for validation errors and missing resources.
 
 ## Testing
 
 The API was tested using Swagger.
 
-Verified scenarios include:
+Verified functionality includes:
 
+- User authentication
 - Movie CRUD operations
-- Movie creation and retrieval with the new fields
-- Movie update and deletion
-- Movie comment CRUD operations
-- Comment creation timestamps generated by the server
-- Validation of invalid movie and comment requests
-- Handling of nonexistent movies and comments
-- HTTP status codes for successful and unsuccessful requests
-
-All performed Swagger tests passed successfully.
+- Movie publishing and unpublishing
+- Movie retrieval from the database
+- Movie comment operations
+- Request validation
+- Role-based authorization
+- React integration with the backend API
+- Retrieving and displaying 10 movies in the frontend
 
 ## Author
 
