@@ -1,5 +1,4 @@
-﻿
-using System.IdentityModel.Tokens.Jwt;
+﻿using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using Bll.DTO;
@@ -11,27 +10,30 @@ namespace Bll.Service
 {
     public class JwtTokenService(IConfiguration configuration)
     {
-        public LoginResponseDto CreateToken(User user)
+        public LoginResponseDto CreateToken(User user, List<string> roles, IList<Claim>? userClaims = null)
         {
-            var expires = DateTime.UtcNow.AddMinutes(
-                int.Parse(configuration["JWT:expiresMinutes"]!)
-            );
+            var expires = DateTime.UtcNow.AddMinutes(int.Parse(configuration["JWT:expiresMinutes"]));
 
             var claims = new List<Claim>
             {
+                new("MyClaim", "DATA"),
                 new(JwtRegisteredClaimNames.Sub, user.Id),
-                new(JwtRegisteredClaimNames.UniqueName, user.UserName ?? ""),
+                new(JwtRegisteredClaimNames.UniqueName, user.UserName),
                 new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
             };
 
-            var key = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(configuration["JWT:key"]!)
-            );
+            foreach (var role in roles)
+            {
+                claims.Add(new Claim(ClaimTypes.Role, role));
+            }
 
-            var credentials = new SigningCredentials(
-                key,
-                SecurityAlgorithms.HmacSha256
-            );
+            if (userClaims != null)
+            {
+                claims.AddRange(userClaims);
+            }
+
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["JWT:key"]));
+            var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
             var token = new JwtSecurityToken(
                 issuer: configuration["JWT:issuer"],
@@ -41,12 +43,33 @@ namespace Bll.Service
                 signingCredentials: credentials
             );
 
+            var tokenString = new JwtSecurityTokenHandler().WriteToken(token);
+
             return new LoginResponseDto
             {
-                AccessToken = new JwtSecurityTokenHandler()
-                    .WriteToken(token),
+                AccessToken = tokenString,
                 ExpiresAtUtc = expires
             };
+        }
+
+        public string GenerateRefreshToken()
+        {
+            var randomNumber = new byte[32];
+            using (var rng = System.Security.Cryptography.RandomNumberGenerator.Create())
+            {
+                rng.GetBytes(randomNumber);
+                return Convert.ToHexString(randomNumber);
+            }
+        }
+
+        public string HashRefreshToken(string refreshToken)
+        {
+            using (var sha256 = System.Security.Cryptography.SHA256.Create())
+            {
+                var bytes = Encoding.UTF8.GetBytes(refreshToken);
+                var hash = sha256.ComputeHash(bytes);
+                return Convert.ToHexString(hash);
+            }
         }
     }
 }

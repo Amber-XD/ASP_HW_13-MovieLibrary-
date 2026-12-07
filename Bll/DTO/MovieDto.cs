@@ -26,5 +26,6 @@ namespace Bll.DTO
         public string MovieUrl { get; set; }
         public string Keyword { get; set; }
         public string Country { get; set; }
+        public bool IsPublished { get; set; }
     }
 }

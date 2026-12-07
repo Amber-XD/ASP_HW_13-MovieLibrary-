@@ -18,13 +18,15 @@ namespace Domain.Models
         public string Keyword { get; set; }
         public string Country { get; set; }
 
-        [ValidateNever]
-        public string UserId { get; set; }
+        //[ValidateNever]
+        //public string UserId { get; set; }
 
-        [ValidateNever]
-        public User User { get; set; }
+        //[ValidateNever]
+        //public User User { get; set; }
 
         public ICollection<MovieComment> Comments { get; set; } = new List<MovieComment>();
+
+        public bool IsPublished { get; set; } = false;
 
     }
 }

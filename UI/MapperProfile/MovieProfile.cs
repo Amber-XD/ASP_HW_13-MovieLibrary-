@@ -11,13 +11,7 @@ namespace UI.MapperProfile
         public MovieProfile()
         {
             CreateMap<Movie, MovieResponse>();
-
-            CreateMap<MovieDto, Movie>()
-                .ForMember(dest => dest.UserId, opt => opt.Ignore())
-                .ForMember(dest => dest.User, opt => opt.Ignore())
-                .ForMember(dest => dest.Comments, opt => opt.Ignore());
-
-
+            CreateMap<MovieDto, Movie>();
             CreateMap<MovieDto, MovieResponse>();
 
             CreateMap<CreateMovieRequest, Movie>();
@@ -26,8 +20,6 @@ namespace UI.MapperProfile
             CreateMap<CreateMovieCommentRequest, MovieComment>();
             CreateMap<UpdateMovieCommentRequest, MovieComment>();
             CreateMap<MovieComment, MovieCommentResponse>();
-
-
         }
     }
 }

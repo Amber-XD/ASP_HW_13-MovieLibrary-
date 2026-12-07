@@ -5,12 +5,14 @@ namespace DLL.Repository
 {
     public interface IMovieRepository : IRepository<Movie>
     {
-        Task DeleteByIdAndUserIdAsync(int id, string userId);
-
-        Task<IEnumerable<Movie>> GetAllByUserIdAsync(string userId);
-
-        Task<Movie?> GetByIdAndUserIdAsync(int id, string userId);
-
         List<Movie> SearchByFilter(MovieFilter movieFilter);
+
+        Task DeleteByIdAsync(int id);
+
+        Task UpdateMovieAsync(Movie movie);
+
+        Task<IEnumerable<Movie>> GetPublishedMoviesAsync();
+
+        Task<Movie?> GetPublishedByIdAsync(int id);
     }
 }

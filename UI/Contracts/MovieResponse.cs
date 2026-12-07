@@ -15,5 +15,6 @@
         public string Country { get; set; }
 
         public string PosterUrl { get; set; }
+        public bool IsPublished { get; set; }
     }
 }

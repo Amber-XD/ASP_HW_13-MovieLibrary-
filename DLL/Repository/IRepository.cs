@@ -14,5 +14,7 @@ namespace DLL.Repository
         public Task<T?> GetByIdAsync(int id);
 
         public Task SaveChangesAsync();
+
+
     }
 }

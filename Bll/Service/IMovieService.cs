@@ -9,19 +9,22 @@ namespace Bll.Service
 
         Task<MovieDto?> GetMovieByIdAsync(int id);
 
-        Task<List<MovieDto>> GetAllMoviesByUserIdAsync(string userId);
-
-        Task<MovieDto?> GetMovieByIdAndUserIdAsync(int id, string userId);
-
         Task AddMovieAsync(Movie movie);
 
-        Task UpdateMovieAsync(Movie movie, string userId);
+        Task<List<MovieDto>> GetPublishedMoviesAsync();
 
-        Task DeleteMovieAsync(int id, string userId);
+        Task<MovieDto?> GetPublishedMovieByIdAsync(int id);
 
-        Task<List<MovieDto>> SearchMoviesAsync(
+        Task<List<MovieDto>> SearchPublishedMoviesAsync(
             MovieSearchField field,
-            string value,
-            string userId);
+            string value);
+
+        Task UpdateMovieAsync(Movie movie);
+
+        Task DeleteMovieAsync(int id);
+
+        Task PublishMovieAsync(int id);
+
+        Task UnpublishMovieAsync(int id);
     }
 }

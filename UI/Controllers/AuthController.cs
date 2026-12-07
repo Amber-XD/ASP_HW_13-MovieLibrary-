@@ -69,5 +69,18 @@ namespace UI.Controllers
             });
         }
 
+        [HttpPost("logout")]
+        public async Task<IActionResult> Logout([FromBody] RefreshTokenRequest data, [FromServices] IValidator<RefreshTokenRequest> validator)
+        {
+            var validationResult = validator.Validate(data);
+            if (!validationResult.IsValid)
+            {
+                return BadRequest(validationResult.Errors);
+            }
+
+            await _identityAuthService.LogoutAsync(data.RefreshToken);
+            return Ok(new { message = "Logged out successfully." });
+        }
+
     }
 }
