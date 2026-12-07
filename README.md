@@ -1,17 +1,16 @@
 # Movie Library
 
-A full-stack movie library application built with ASP.NET Core Web API and React. The application supports user authentication, role-based authorization, movie management, publishing, and movie comments.
+A full-stack Movie Library application built with **ASP.NET Core Web API** and **React**. The project provides user authentication, role-based authorization, movie management, publishing functionality, and comments.
 
 ## Technologies
 
 ### Backend
-- C#
-- ASP.NET Core Web API (.NET 10)
+- C# / .NET 10
+- ASP.NET Core Web API
 - Entity Framework Core
-- Microsoft SQL Server
+- SQL Server
 - ASP.NET Core Identity
 - JWT Authentication
-- Refresh Tokens
 - AutoMapper
 - FluentValidation
 - Swagger / OpenAPI
@@ -20,147 +19,145 @@ A full-stack movie library application built with ASP.NET Core Web API and React
 - React
 - JavaScript
 - CSS
-- Fetch API
 - Vite
+- Fetch API
+
+## Features
+
+### Authentication and Authorization
+- User registration and login
+- JWT-based authentication
+- Role-based authorization
+- Support for three main roles:
+  - **Admin** — full administrative access
+  - **Manager** — movie management and publishing permissions
+  - **User** — access to published movies and authenticated user functionality
+
+### Movie Management
+- Create, read, update, and delete movies
+- Retrieve movie details by ID
+- Publish and unpublish movies
+- Newly created movies are unpublished by default
+- Published movies are publicly accessible
+- Administrators and managers can access movie management functionality according to their permissions
+
+### Comments
+- Authenticated users can add comments to movies
+- Retrieve comments
+- Delete comments according to authorization rules
+- Input validation
+
+### Frontend
+- React-based user interface
+- Login and authentication
+- Movie list retrieved from the backend API
+- Movie cards with posters and descriptions
+- Movie information display
+- Add Film interface
 
 ## Project Structure
 
 ```text
 MovieLibrary/
 │
-├── Bll/                    # Business Logic Layer
-│   ├── DTO/
-│   └── Service/
+├── Bll/
+│   ├── Services/
+│   ├── Interfaces/
+│   └── ...
 │
-├── DLL/                    # Data Access Layer
-│   ├── Context/
-│   ├── Migrations/
-│   └── Repository/
+├── DLL/
+│   ├── Repositories/
+│   ├── Interfaces/
+│   ├── Data/
+│   └── ...
 │
-├── Domain/                 # Domain models
-│   └── Models/
+├── Domain/
+│   ├── Entities/
+│   └── ...
 │
-├── UI/                     # ASP.NET Core Web API
-│   ├── Contracts/
+├── UI/
 │   ├── Controllers/
-│   ├── MapperProfile/
-│   └── Validators/
+│   ├── Contracts/
+│   ├── Validators/
+│   ├── ...
+│   └── Program.cs
 │
-├── client/                 # React frontend
-│   ├── src/
-│   │   ├── components/
-│   │   ├── services/
-│   │   ├── App.jsx
-│   │   └── App.css
-│   └── package.json
-│
-└── UI.slnx
+└── client/
+    ├── src/
+    ├── public/
+    ├── package.json
+    └── ...
 ```
 
-## Features
-
-### Authentication and Authorization
-- User registration and login
-- JWT access token authentication
-- Refresh token support
-- Password management
-- Role-based authorization
-- Roles: Admin, Manager, and User
-
-### Movie Management
-- Create, retrieve, update, and delete movies
-- Movie information includes name, description, release year, genre, director, country, keywords, poster URL, and movie URL
-- Movie publishing and unpublishing
-- Published movies are available for public viewing
-- Managers and administrators can manage movie publishing according to authorization policies
-- Administrators have permission to delete movies
-
-### Movie Comments
-- Create and retrieve movie comments
-- Update and delete comments
-- Multiple comments per movie
-- Automatic comment timestamps
-- Authenticated access to comment functionality
-
-### Frontend
-- User login and logout
-- Movie list retrieved from the backend API
-- Movie posters and descriptions
-- Add movie interface
-- Movie list updates based on API responses
-
-## Architecture
+### Architecture
 
 The backend follows a layered architecture:
 
-- **UI** — API controllers, request/response contracts, validators, and dependency injection.
-- **BLL** — business logic, services, and DTOs.
-- **DLL** — database context, Entity Framework Core migrations, and repositories.
-- **Domain** — application domain models.
+- **Domain** — contains the application's core entities and domain models.
+- **DLL** — handles database access, Entity Framework Core, and repositories.
+- **Bll** — contains business logic and application services.
+- **UI** — provides API controllers, request/response contracts, validation, authentication configuration, and application startup.
+- **client** — contains the React frontend.
 
-Controllers communicate with business services through interfaces. Services use repositories to access the database. AutoMapper handles object mapping between domain models, DTOs, and API contracts.
+## Getting Started
 
-Dependencies are registered through ASP.NET Core Dependency Injection.
+### Prerequisites
 
-## Requirements
+Make sure you have installed:
 
-Before running the project, install:
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+- [SQL Server](https://www.microsoft.com/en-us/sql-server)
+- [Node.js](https://nodejs.org/)
+- Git
 
-- .NET 10 SDK
-- Node.js and npm
-- Microsoft SQL Server or SQL Server LocalDB
-- Visual Studio or another C# IDE
-
-## Installation and Setup
-
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/Amber-XD/ASP_HW_13-MovieLibrary-.git
 cd ASP_HW_13-MovieLibrary-
 ```
 
-### 2. Configure the database
+### 2. Configure the Backend
 
-Configure the SQL Server connection string in `UI/appsettings.json`.
+Configure the database connection string and JWT settings in the backend configuration.
 
-Example:
+Make sure your SQL Server instance is available and the connection string matches your local environment.
 
-```json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "YOUR_CONNECTION_STRING"
-  }
-}
-```
+Do not commit passwords, JWT secrets, or other sensitive configuration values to the repository.
 
-Make sure the connection string matches the configuration used by the application's DbContext.
+### 3. Apply Database Migrations
 
-### 3. Configure JWT
+Open the solution in Visual Studio and make sure the **UI** project is selected as the startup project.
 
-Configure the JWT settings required by the application.
-
-Do not commit real passwords, secret keys, or production credentials to GitHub.
-
-### 4. Apply database migrations
-
-Open the Package Manager Console in Visual Studio and select the project containing the migrations.
-
-Run:
+Apply the existing Entity Framework Core migrations using the Package Manager Console:
 
 ```powershell
 Update-Database
 ```
 
-### 5. Run the backend
+### 4. Run the Backend
 
-Set `UI` as the startup project in Visual Studio and run the application.
+Start the ASP.NET Core Web API project:
 
-The API and Swagger documentation will be available at the configured HTTPS address.
+```bash
+dotnet run --project UI
+```
 
-### 6. Run the frontend
+The API is configured to run at:
 
-Open a terminal in the `client` directory:
+```text
+https://localhost:7178
+```
+
+Swagger / OpenAPI documentation is available at:
+
+```text
+https://localhost:7178/swagger
+```
+
+### 5. Run the Frontend
+
+Open a separate terminal:
 
 ```bash
 cd client
@@ -168,20 +165,21 @@ npm install
 npm run dev
 ```
 
-Open the local URL displayed by Vite in your browser.
+Vite will display the local frontend URL in the terminal. Open that address in your browser.
 
-Make sure the frontend API base URL matches the backend address.
+## API Overview
 
-## API Functionality
+The API is organized around the following functionality:
 
-### Authentication
+| Area | Functionality |
+|---|---|
+| Authentication | Registration and login |
+| Movies | Retrieve, create, update, and delete movies |
+| Publishing | Publish and unpublish movies |
+| Comments | Create, retrieve, and delete comments |
+| User Profile | Retrieve authenticated user information |
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/Auth/register` | Register a new user |
-| POST | `/api/Auth/login` | Log in |
-
-### Movies
+### Movie Endpoints
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -193,40 +191,47 @@ Make sure the frontend API base URL matches the backend address.
 | PATCH | `/api/Movie/{id}/publish` | Publish a movie |
 | PATCH | `/api/Movie/{id}/unpublish` | Unpublish a movie |
 
-### Movie Comments
+Some endpoints require authentication and specific roles or permissions.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/movies/{movieId}/comments` | Retrieve comments |
-| POST | `/api/movies/{movieId}/comments` | Create a comment |
-| PUT | `/api/movies/{movieId}/comments/{id}` | Update a comment |
-| DELETE | `/api/movies/{movieId}/comments/{id}` | Delete a comment |
-
-Access to endpoints is controlled by authentication and authorization policies.
+For the complete list of available endpoints and their request/response formats, refer to the Swagger documentation.
 
 ## Validation and Mapping
 
-- FluentValidation validates incoming API requests.
-- AutoMapper maps between domain models, DTOs, and request/response contracts.
-- Validation covers required fields, string lengths, release year ranges, and URL formats.
-- The API returns appropriate HTTP status codes for validation errors and missing resources.
+The project uses:
+
+- **FluentValidation** to validate incoming requests.
+- **AutoMapper** to map between entities and DTOs.
+- Request and response contracts to separate API models from internal application entities.
+
+## Database
+
+The application uses SQL Server with Entity Framework Core.
+
+The database stores:
+- Users and roles
+- Movies
+- Movie comments
+
+The project also includes movie data seeding for development and testing.
 
 ## Testing
 
-The API was tested using Swagger.
+The application was tested using Swagger and the React frontend.
 
 Verified functionality includes:
 
 - User authentication
+- Role-based access
 - Movie CRUD operations
-- Movie publishing and unpublishing
-- Movie retrieval from the database
-- Movie comment operations
-- Request validation
-- Role-based authorization
-- React integration with the backend API
-- Retrieving and displaying 10 movies in the frontend
+- Publishing and unpublishing movies
+- Comment functionality
+- Retrieving movies from the API in React
+- Displaying seeded movies in the frontend
+
+The development database contains 10 seeded movies.
 
 ## Author
 
-Created as a full-stack web development project.
+**Amber-XD**
+
+GitHub: [https://github.com/Amber-XD](https://github.com/Amber-XD)
